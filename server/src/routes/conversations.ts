@@ -27,8 +27,7 @@ export function conversationRouter(service: ConversationService): Router {
 
   router.get('/conversations/:id/messages', (req, res, next) => {
     try {
-      const conversation = service.list().find((item) => item.id === req.params.id);
-      if (!conversation) throw new AppError('NOT_FOUND', '会话不存在', 404);
+      if (!service.find(req.params.id)) throw new AppError('NOT_FOUND', '会话不存在', 404);
       res.json({ messages: service.messagesFor(req.params.id) });
     } catch (error) {
       next(error);

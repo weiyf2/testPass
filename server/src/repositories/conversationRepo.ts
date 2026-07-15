@@ -43,4 +43,14 @@ export class ConversationRepository {
     const rows = this.db.prepare('SELECT * FROM conversations ORDER BY updated_at DESC').all() as ConversationRow[];
     return rows.map(mapConversation);
   }
+
+  touch(id: string, userContent?: string): void {
+    const conversation = this.findById(id);
+    if (!conversation) return;
+    const title = conversation.title === '新会话' && userContent
+      ? userContent.trim().slice(0, 20) || '新会话'
+      : conversation.title;
+    this.db.prepare('UPDATE conversations SET title = ?, updated_at = ? WHERE id = ?')
+      .run(title, Date.now(), id);
+  }
 }

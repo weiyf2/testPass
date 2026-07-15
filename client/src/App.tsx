@@ -1,41 +1,64 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { apiClient } from './api/client';
+import { AgentInfo } from './components/AgentInfo';
+import { Composer } from './components/Composer';
 import { ConversationList } from './components/ConversationList';
-import { EmptyState } from './components/EmptyState';
+import { ErrorBanner } from './components/ErrorBanner';
+import { MessageList } from './components/MessageList';
+import { useChat } from './hooks/useChat';
 import { useConversations } from './hooks/useConversations';
-import type { Message } from './types';
+import type { PublicAgent } from './types';
 
 export function App() {
   const { conversations, selectedId, setSelectedId, loading, error, createConversation } = useConversations();
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [messageLoading, setMessageLoading] = useState(false);
+  const chat = useChat(selectedId);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [agent, setAgent] = useState<PublicAgent | null>(null);
+  const selectedConversation = useMemo(
+    () => conversations.find((conversation) => conversation.id === selectedId) ?? null,
+    [conversations, selectedId]
+  );
 
   useEffect(() => {
-    if (!selectedId) { setMessages([]); return; }
-    setMessageLoading(true);
-    void apiClient.listMessages(selectedId)
-      .then((result) => setMessages(result.messages))
-      .catch(() => setMessages([]))
-      .finally(() => setMessageLoading(false));
-  }, [selectedId]);
+    void apiClient.listAgents().then((result) => setAgent(result.agents[0] ?? null)).catch(() => setAgent(null));
+  }, []);
+
+  const create = async () => {
+    await createConversation();
+    setDrawerOpen(false);
+  };
 
   return (
     <main className="app-shell">
-      <ConversationList conversations={conversations} selectedId={selectedId} loading={loading} onSelect={setSelectedId} onCreate={() => void createConversation()} />
-      <section className="chat-main" aria-live="polite">
-        <header className="chat-header"><span className="status-dot" /> <span>{selectedId ? '当前会话' : '准备开始'}</span></header>
-        {error ? <div className="error-banner" role="alert">{error}</div> : null}
-        {!selectedId ? <EmptyState /> : messageLoading ? <EmptyState message="正在读取历史消息…" /> : messages.length === 0 ? <EmptyState message="这是一个新的会话。输入工作事项，开始梳理。" /> : (
-          <div className="message-preview">已加载 {messages.length} 条消息</div>
-        )}
-        <div className="composer-placeholder">阶段 B 将在这里提供消息输入与流式回复。</div>
+      {drawerOpen ? <button className="drawer-backdrop" type="button" aria-label="关闭会话列表" onClick={() => setDrawerOpen(false)} /> : null}
+      <ConversationList
+        conversations={conversations}
+        selectedId={selectedId}
+        loading={loading}
+        onSelect={setSelectedId}
+        onCreate={() => void create()}
+        mobileOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+      />
+      <section className="chat-main" aria-label="对话主区">
+        <header className="chat-header">
+          <button className="menu-button" type="button" onClick={() => setDrawerOpen(true)} aria-label="打开会话列表">☰</button>
+          <div className="header-agent" aria-hidden="true">助</div>
+          <div><strong>{selectedConversation?.title ?? '工作事项对话智能体'}</strong><span>{chat.busy ? '正在生成回复' : '在线，可随时开始'}</span></div>
+        </header>
+        <AgentInfo agent={agent} mobile />
+        {error ? <ErrorBanner message={error} /> : null}
+        {chat.error ? <ErrorBanner message={chat.error} onDismiss={chat.clearError} /> : null}
+        <MessageList messages={chat.messages} loading={chat.loading} onRetry={(messageId) => void chat.retry(messageId)} />
+        <Composer
+          busy={chat.busy}
+          disabled={!selectedId}
+          onSend={chat.send}
+          onCancel={chat.cancel}
+          onValidationError={chat.reportError}
+        />
       </section>
-      <aside className="agent-panel">
-        <span className="eyebrow">AGENT PROFILE</span>
-        <h2>工作事项助手</h2>
-        <p>帮助你梳理发布风险、拆解任务并澄清待办。</p>
-        <dl><dt>能力</dt><dd>风险梳理、任务拆解、进度沟通</dd><dt>边界</dt><dd>不执行真实操作，不泄露系统配置。</dd></dl>
-      </aside>
+      <AgentInfo agent={agent} />
     </main>
   );
 }

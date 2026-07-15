@@ -1,6 +1,12 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 
-export type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'MODEL_UNAVAILABLE' | 'MODEL_TIMEOUT' | 'OUTPUT_SCHEMA_INVALID' | 'INTERNAL';
+export type ErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'NOT_FOUND'
+  | 'MODEL_UNAVAILABLE'
+  | 'MODEL_TIMEOUT'
+  | 'OUTPUT_SCHEMA_INVALID'
+  | 'INTERNAL';
 
 export class AppError extends Error {
   constructor(readonly code: ErrorCode, message: string, readonly statusCode = 500) {

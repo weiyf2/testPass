@@ -5,3 +5,4 @@ data/
 coverage/
 *.log
 .impeccable/hook.cache.json
+.playwright-cli/

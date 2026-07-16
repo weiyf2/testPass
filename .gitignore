@@ -6,3 +6,7 @@ coverage/
 *.log
 .impeccable/hook.cache.json
 .playwright-cli/
+.impeccable/
+output/
+/logo.png
+/client/public/logo.png

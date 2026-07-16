@@ -1,4 +1,5 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Paperclip, Send, Square } from 'lucide-react';
 
 interface Props {
   busy: boolean;
@@ -8,10 +9,21 @@ interface Props {
   onValidationError: (message: string) => void;
 }
 
+const MAX_LENGTH = 2000;
+
 export function Composer({ busy, disabled = false, onSend, onCancel, onValidationError }: Props) {
   const [value, setValue] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const empty = value.trim().length === 0;
+  const nearLimit = value.length > MAX_LENGTH * 0.9;
+
+  // 输入内容变化时自动增高,回到单行时收缩
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`;
+  }, [value]);
 
   const submit = async () => {
     if (empty) {
@@ -37,24 +49,29 @@ export function Composer({ busy, disabled = false, onSend, onCancel, onValidatio
         <textarea
           id="message-input"
           ref={textareaRef}
-          rows={3}
+          rows={1}
           value={value}
           disabled={disabled || busy}
-          maxLength={2000}
-          placeholder={disabled ? '请先新建或选择会话' : '请输入你的问题'}
+          maxLength={MAX_LENGTH}
+          placeholder={disabled ? '请先新建或选择会话' : '描述你的工作事项，例如“帮我梳理本周发布风险”'}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={onKeyDown}
         />
         <div className="composer-actions">
-          <span>{value.length}/2000</span>
+          <button className="attachment-button" type="button" disabled aria-label="添加附件（暂未开放）" title="附件功能暂未开放">
+            <Paperclip size={20} strokeWidth={1.8} aria-hidden="true" />
+          </button>
+          {nearLimit ? <span>{value.length}/{MAX_LENGTH}</span> : null}
           {busy ? (
-            <button className="cancel-button" type="button" onClick={() => void onCancel()}><span aria-hidden="true">■</span>取消</button>
+            <button className="cancel-button" type="button" onClick={() => void onCancel()}><Square size={13} fill="currentColor" aria-hidden="true" />停止生成</button>
           ) : (
-            <button className="send-button" type="button" disabled={empty || disabled} onClick={() => void submit()} aria-label="发送消息">发送</button>
+            <button className="send-button" type="button" disabled={empty || disabled} onClick={() => void submit()} aria-label="发送消息">
+              <Send size={17} strokeWidth={1.9} aria-hidden="true" />发送
+            </button>
           )}
         </div>
       </div>
-      <p className="composer-hint">{empty ? '请输入内容后发送 · ' : ''}Enter 发送，Shift+Enter 换行</p>
+      <p className="composer-hint"><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</p>
     </div>
   );
 }

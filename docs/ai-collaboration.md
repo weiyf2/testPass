@@ -5,6 +5,7 @@
 - Claude Code：产出仓库根目录 `IMPLEMENTATION_PLAN.md`，负责架构决策、Prompt 分层、API/SSE/Mock/状态机契约、验收标准和三阶段提交规划。
 - Codex：依据蓝图实现 React/Vite 客户端、Express/SQLite 服务端、Prompt 与 Provider、流式与取消流程；补充测试、文档、自审和本地验证。
 - 用户：确认界面以提供的参考图作为布局参考；授权初始化 Git；要求默认 Mock 零配置运行，并提供兼容 OpenAI Chat Completions 的 API 配置方式。真实 URL 与 Key 仅由用户在本地 `.env` 填写。
+- 用户后续提供新的高保真 UI 参考图与 `logo.png`，要求复刻浮起面板、阴影、动态环境光、排版、圆角和响应式细节，并要求审计所有按钮是否具有真实功能。
 
 截至本记录生成时，Git 历史中已有两个阶段提交：
 
@@ -32,6 +33,7 @@
 - 用 supertest 读取 SSE，验证 delta/completed/cancelled/error 事件及 SQLite 最终状态。
 - 用注入测试复核响应与数据库不含 system 模板片段和测试密钥值。
 - 最终由主任务执行本地接口联调与 375/1440 视觉检查，并补入实际截图证据。
+- UI 重构阶段使用真实浏览器在 375、1200、1440、1536 视口检查；修复了 Logo 透明画布导致主体过小、搜索快捷键视觉异常、历史入口弱功能、用户信息假按钮和 favicon 404。
 
 ## 采纳的建议
 

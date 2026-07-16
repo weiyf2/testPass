@@ -28,6 +28,17 @@ React 客户端
 
 完整说明见 [架构文档](docs/architecture.md) 与 [Prompt 设计](docs/prompt-design.md)。
 
+## 界面与交互
+
+界面依据产品参考图进行高保真重构，桌面端采用三块独立浮起面板，移动端将会话列表切换为抽屉、智能体说明切换为可访问折叠区域。
+
+- `lucide-react`：统一线性图标体系。
+- `motion`：快捷卡片与状态变化的克制微交互。
+- `@radix-ui/react-collapsible`：移动端智能体说明的键盘与屏幕阅读器友好折叠。
+- CSS Design Tokens：统一 OKLCH 色彩、圆角、阴影、间距、层级和缓动曲线。
+- 动态环境光仅动画 `transform/opacity`，并通过 `prefers-reduced-motion` 提供无动画降级。
+- `Ctrl/Cmd + K` 可快速聚焦会话搜索；所有视觉按钮均有实际功能或明确的禁用说明。
+
 ## 环境要求
 
 - Node.js 20 或更高版本。
@@ -92,12 +103,12 @@ npm run build
 4. Provider 异常后的 message.error、failed 状态与 error_code。
 5. Prompt 注入请求的 refusal，以及响应/数据库不包含 system 模板或 Key 值。
 
-2026-07-15 本地复现结果：
+2026-07-16 本地复现结果：
 
 ```text
 Test Files  7 passed (7)
 Tests       16 passed (16)
-Duration    5.92s
+Duration    4.84s
 ```
 
 同轮执行的 `npm run typecheck` 已通过 server/client 严格 TypeScript 检查；`npm ls --all --depth=0` 退出码为 0。最终提交前仍会由主流程复跑全量命令，避免把中途结果当作最终验收。
@@ -119,9 +130,11 @@ Duration    5.92s
 
 ## 界面截图
 
-最终桌面端 1440px 验收截图保存为 `docs/ui-desktop.png`，由最终视觉验收流程生成后在此显示：
+最新桌面端 1440px 与移动端 375px 产品截图：
 
 ![工作事项对话智能体桌面端截图](docs/ui-desktop.png)
+
+![工作事项对话智能体移动端截图](docs/ui-mobile.png)
 
 ## 验收自评
 
@@ -133,7 +146,7 @@ Duration    5.92s
 | 数据持久化 | SQLite 保存会话和消息；持久化测试重开数据库复核 |
 | 流式与取消 | POST SSE 按事件名分支；取消落库 cancelled 且状态条件阻止续写 |
 | Prompt 安全 | system 与 role messages 分层；公共 agent DTO 不含模板；注入用例验证拒绝且无泄露 |
-| 类型与测试 | 2026-07-15 已执行：typecheck 通过，7 个测试文件 / 16 个测试通过；最终提交前继续复跑 `npm run build` 与全量命令 |
-| 响应式 | 最终人工检查 375px 和 1440px、键盘操作、焦点与对比度，并保留桌面截图 |
+| 类型与测试 | 2026-07-16 已执行：typecheck、build 通过，7 个测试文件 / 16 个测试通过 |
+| 响应式 | 已在 375px、1440px 和 1536px 浏览器视口检查布局、抽屉、折叠、键盘焦点与内容溢出，并保留桌面/移动截图 |
 
 更多证据见 [AI 协作记录](docs/ai-collaboration.md) 与 [冗余审计](docs/redundancy-audit.md)。

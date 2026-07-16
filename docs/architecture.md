@@ -41,6 +41,13 @@ Service 层
 | 客户端状态与交互 | 会话选择、乐观消息、流式状态、取消、重试 | `client/src/hooks/` |
 | 客户端组件 | 三栏布局、消息与结构化卡片、输入框、状态与错误提示 | `client/src/components/` |
 | Express 装配 | 路由、中间件、运行时依赖组装 | `server/src/app.ts` |
+
+## 前端视觉架构
+
+- `client/src/components/LogoMark.tsx` 是品牌图形的唯一组件入口，统一侧栏、Header、空状态、消息头像和智能体说明中的尺寸语义。
+- `client/src/styles/app.css` 提供 OKLCH 颜色、三栏浮层、圆角、阴影、间距、响应式断点与 reduced-motion 规则。
+- `lucide-react` 提供一致的线性图标；`motion` 仅处理需要状态反馈的卡片微交互；Radix Collapsible 负责移动端智能体信息的可访问展开/收起。
+- 桌面端三栏在 1180px 以上完整展示；860–1179px 隐藏右栏并使用折叠说明；860px 以下会话栏切换为抽屉；767px 以下取消外层浮层留白以适配移动视口。
 | 路由层 | 解析请求、调用 service、输出 JSON/SSE | `server/src/routes/` |
 | Service 层 | 会话与消息用例、状态机、Provider/Prompt/Repository 编排 | `server/src/services/` |
 | Prompt | 智能体注册表、信任分层、输出 schema 与校验降级 | `server/src/prompt/` |
